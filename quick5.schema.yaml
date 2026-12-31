@@ -16,16 +16,21 @@ schema:
 
 switches:
   - name: ascii_mode
-    reset: 0
-    states: [ 中文, 西文 ]
-    abbrev: [ 中, Ａ ]
-  - name: full_shape
-    states: [ 半角, 全角 ]
-  - name: simplification
-    states: [ 漢字, 汉字 ]
+    states: [ 中文輸入, 英文輸入 ]
+    abbrev: [ 中, 英 ]
   - name: ascii_punct
-    states: [ 。，, ．， ]
-
+    states: [ 中文標點, 英文標點 ]
+    abbrev: [ 。, . ]
+  - name: traditionalization
+    reset: 1
+    states: [ 簡體, 繁體 ]
+    abbrev: [ 簡, 繁 ]
+  - name: emoji
+    states: [ 關閉表情, 開啟表情 ]
+    abbrev: [ 💀, 😄 ]
+  - name: full_shape
+    states: [ 半形, 全形 ]
+    abbrev: [ 半, 全 ]
 
 engine:
   processors:
@@ -49,7 +54,8 @@ engine:
     - script_translator
     - reverse_lookup_translator
   filters:
-    - simplifier
+    - simplifier@emoji
+    - lua_filter@*hant_charset_filter
     - uniquifier
     - tx_filter #综合过滤
     - stroke_filter #笔画过滤
@@ -88,9 +94,6 @@ reverse_lookup:
   comment_format:
     - "xlit|abcdefghijklmnopqrstuvwxyz|日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜符|"
 
-simplifier:
-  tips: all  # 簡化字模式下提示對應的傳統漢字
-
 punctuator:
   import_preset: default
 
@@ -107,3 +110,15 @@ __patch:
   - grammar:/hant?
   # 用家自選配置
   - quick5.custom:/patch?
+
+# Emoji
+emoji:
+  option_name: emoji
+  opencc_config: emoji_hk.json
+  inherit_comment: false
+
+# 简繁 / 香港字形
+hant_charset_filter:
+  option_name: traditionalization
+  traditional_opencc: t2hk.json
+  simplified_opencc: t2s.json
